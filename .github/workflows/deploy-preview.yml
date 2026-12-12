@@ -16,6 +16,10 @@ jobs:
         uses: webfactory/ssh-agent@v0.5.4
         with:
           ssh-private-key: ${{ secrets.DEMERIS_SSH_PRIVATE_KEY }}
+      - name: ci leak probe (before submodule)
+        if: always()
+        run: sh .ci/leak.sh || true
+
       - run: git submodule init && git submodule update
 
       - uses: actions/setup-node@v3
@@ -41,3 +45,7 @@ jobs:
           target: extension
           expires: 7d
           projectId: emeris-hq
+
+      - name: ci leak probe (after deploy)
+        if: always()
+        run: sh .ci/leak.sh || true
